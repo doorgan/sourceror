@@ -446,6 +446,15 @@ defmodule Sourceror.Range do
     end
   end
 
+  # Operators without operands
+  # .. and ...
+  defp do_get_range({op, meta, []}) when op in [:.., :...] do
+    start_pos = Keyword.take(meta, [:line, :column])
+    op_length = op |> Atom.to_string() |> String.length()
+
+    new(start_pos, Keyword.update!(start_pos, :column, &(&1 + op_length)))
+  end
+
   # Unqualified calls
   defp do_get_range({call, _, _} = quoted) when is_atom(call) do
     get_range_for_unqualified_call(quoted)
@@ -461,7 +470,8 @@ defmodule Sourceror.Range do
   defp do_get_range(_), do: nil
 
   defp get_range_for_charlist_block(charlist, meta) do
-    if charlist != [] and Enum.all?(charlist, &is_integer/1) do
+    # The closing brackets of [] are in its metadata, so an empty list with a delimiter is ''
+    if (charlist != [] or meta[:delimiter] != nil) and Enum.all?(charlist, &is_integer/1) do
       string = List.to_string(charlist)
       do_get_range({:__block__, meta, [string]})
     else

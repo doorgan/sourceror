@@ -261,6 +261,11 @@ defmodule SourcerorTest.RangeTest do
       code = ~S/'fo\no'/
       assert decorate(code, to_range(code)) == "«'fo\\no'»"
 
+      code = ~S/''/
+      assert decorate(code, to_range(code)) == "«''»"
+      code = ~S/foo = ''/
+      assert decorate(code, to_range(code)) == "«foo = ''»"
+
       code = ~S"""
       '''
       foo
@@ -1310,6 +1315,23 @@ defmodule SourcerorTest.RangeTest do
                  do: GenServer.unquote(genserver_method)(pid, call)»
                """
                |> String.trim_trailing()
+    end
+
+    if Version.match?(System.version(), ">= 1.14.0") do
+      test "range operator without operands" do
+        for code <- ["..", "foo = .."] do
+          assert decorate(code, to_range(code)) == "«#{code}»"
+        end
+      end
+    end
+
+    # ... is parsed as a variable in earlier versions
+    if Version.match?(System.version(), ">= 1.17.0") do
+      test "ellipsis operator without operands" do
+        for code <- ["...", "foo = ...", "....Foo", "....foo"] do
+          assert decorate(code, to_range(code)) == "«#{code}»"
+        end
+      end
     end
 
     # Previous to the introduction of `:parens` metadat in 1.18 it was

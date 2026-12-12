@@ -446,6 +446,12 @@ defmodule SourcerorTest do
       assert expected == actual
     end
 
+    test "keeps trailing comments after an empty charlist" do
+      quoted = Sourceror.parse_string!("foo = ''\n# comment")
+
+      assert Sourceror.to_string(quoted) =~ ~r/^foo = .+\n# comment$/
+    end
+
     test "indents code" do
       source = ~S"""
       def foo do
