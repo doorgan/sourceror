@@ -27,7 +27,7 @@ defmodule Sourceror.Comments do
         quoted
 
       _ ->
-        if match?({:__block__, _, [_ | _]}, quoted) and not Sourceror.Identifier.do_block?(quoted) do
+        if expressions_block?(quoted) do
           {last, args} = Sourceror.get_args(quoted) |> List.pop_at(-1)
           line = Sourceror.get_line(last)
 
@@ -54,6 +54,13 @@ defmodule Sourceror.Comments do
         end
     end
   end
+
+  # Literals are wrapped in a block too, but their only argument is the literal itself.
+  defp expressions_block?({:__block__, _, [_ | _] = args} = quoted) do
+    match?({_, _, _}, List.last(args)) and not Sourceror.Identifier.do_block?(quoted)
+  end
+
+  defp expressions_block?(_quoted), do: false
 
   defp do_merge_comments({form, _, _} = quoted, comments)
        when not is_pipeline_op(form) and not is_binary_op(form) do

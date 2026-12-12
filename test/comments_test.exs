@@ -59,6 +59,22 @@ defmodule SourcerorTest.CommentsTest do
 
       assert [%{line: 4, text: "# B"}] = block_meta[:trailing_comments]
     end
+
+    test "merges trailing comments after a literal" do
+      for literal <- [~S(""), ~S("a"), ":a", "1", "1.0", "nil", "[1]", "{1, 2}", "[a: 1]"] do
+        quoted = Sourceror.parse_string!(literal <> "\n# A")
+
+        assert {:__block__, meta, [{:__block__, _, [_]}]} = quoted
+        assert [%{line: 2, text: "# A"}] = meta[:trailing_comments]
+
+        assert_to_string(quoted, literal <> "\n# A")
+
+        assert_to_string(
+          Sourceror.parse_string!("# A\n" <> literal <> "\n\n# B"),
+          "# A\n" <> literal <> "\n\n# B"
+        )
+      end
+    end
   end
 
   describe "extract_comments/1" do
