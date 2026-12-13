@@ -42,8 +42,9 @@ jobs:
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
         with:
-          otp-version: "28"
-          elixir-version: "1.20"
+          elixir-version: "1.20.1"
+          otp-version: "28.3.1"
+          version-type: strict
 
       - name: Install dependencies
         run: mix deps.get
