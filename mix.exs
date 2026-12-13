@@ -93,10 +93,18 @@ defmodule Sourceror.MixProject do
       {:dialyxir, "~> 1.2", only: [:dev], runtime: false},
       {:ex_check, "~> 0.15.0", only: [:dev], runtime: false},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false},
-      {:ex_fuzz, "~> 0.2.2", only: [:dev, :test]},
       {:excoveralls, "~> 0.15", only: [:test]},
       {:sobelow, "~> 0.11", only: :dev}
-    ]
+    ] ++ fuzz_deps()
+  end
+
+  # ExFuzz requires Elixir 1.16+.
+  defp fuzz_deps do
+    if Version.match?(System.version(), ">= 1.16.0") do
+      [{:ex_fuzz, "~> 0.2.2", only: [:dev, :test]}]
+    else
+      []
+    end
   end
 
   defp package do
