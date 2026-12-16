@@ -464,6 +464,16 @@ defmodule SourcerorTest do
       end
     end
 
+    test "keeps escaped double quotes in charlists" do
+      for {source, expected} <- [
+            {~S('\"'), ~S(~c'\"')},
+            {~S('a"\"\'\n'), ~S(~c'a"\"\'\n')},
+            {~s('''\n\\"\n'''), ~s(~c'''\n\\"\n''')}
+          ] do
+        assert source |> Sourceror.parse_string!() |> Sourceror.to_string() == expected
+      end
+    end
+
     test "indents code" do
       source = ~S"""
       def foo do

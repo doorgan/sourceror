@@ -380,12 +380,14 @@ defmodule Sourceror do
     |> quoted_to_algebra(to_algebra_opts)
   end
 
-  # Code.quoted_to_algebra/2 converts printable ASCII charlists to the ~c sigil,
-  # but raises on the rest of single-quoted charlists.
+  # Code.quoted_to_algebra/2 converts printable ASCII charlists to the ~c"" sigil,
+  # but escapes double quotes twice and raises on the rest of single-quoted
+  # charlists.
   defp charlist_literal_fix(quoted) do
     Macro.prewalk(quoted, fn
       {:__block__, meta, [[_ | _] = charlist]} = quoted ->
-        if meta[:delimiter] in ["'", "'''"] and not List.ascii_printable?(charlist) do
+        if meta[:delimiter] in ["'", "'''"] and
+             (?" in charlist or not List.ascii_printable?(charlist)) do
           {:sigil_c, meta, [{:<<>>, [], [List.to_string(charlist)]}, []]}
         else
           quoted
