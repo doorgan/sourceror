@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.1](https://github.com/doorgan/sourceror/compare/v1.13.0...v1.13.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* calculate ranges for bare range operators and empty charlists ([#225](https://github.com/doorgan/sourceror/issues/225)) ([58c2311](https://github.com/doorgan/sourceror/commit/58c2311b8e7a28d78729f9fef1585c20fd693677)), closes [#222](https://github.com/doorgan/sourceror/issues/222) [#223](https://github.com/doorgan/sourceror/issues/223)
+* merge trailing comments after a literal ([#224](https://github.com/doorgan/sourceror/issues/224)) ([084642e](https://github.com/doorgan/sourceror/commit/084642e3df63894c0bd95453cfd06355e115e1a5)), closes [#221](https://github.com/doorgan/sourceror/issues/221)
+
 ## [1.13.0](https://github.com/doorgan/sourceror/compare/v1.12.4...v1.13.0) (2026-10-22)
 
 
