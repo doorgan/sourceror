@@ -21,6 +21,13 @@ jobs:
 
     env:
       MIX_ENV: test
+      NAME: ${{ matrix.name }}
+      OPEN_PULL_REQUEST: >-
+        map(select(.isCrossRepository == false and (.headRefName | startswith("fuzz/" + env.NAME + "-"))))
+        | .[0].headRefName // empty
+
+    # Parallel runs would each open a pull request.
+    concurrency: fuzz-${{ matrix.name }}
 
     permissions:
       contents: write
@@ -38,6 +45,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Fuzzing stops at the fixtures that still fail, and goes on once they are fixed.
+      - name: Merge the open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=$(gh pr list --limit 100 --json headRefName,isCrossRepository --jq "$OPEN_PULL_REQUEST")
+          if [ -n "$branch" ]; then
+            git -c user.name=fuzz -c user.email=fuzz@localhost merge --no-edit "origin/$branch"
+          fi
 
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
@@ -81,13 +100,29 @@ jobs:
             echo "Ref: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > report.md
 
-      - name: Open pull request
+      - name: Open or update the pull request
         if: failure() && steps.fuzz.conclusion == 'failure'
-        uses: peter-evans/create-pull-request@v8
-        with:
-          branch: fuzz/${{ matrix.name }}
-          add-paths: test/fixtures/fuzz
-          commit-message: "test: add failing fixture for ${{ matrix.name }}"
-          title: "test: add failing fixture for ${{ matrix.name }}"
-          body-path: report.md
-          sign-commits: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fixture=$(git ls-files --others test/fixtures/fuzz)
+          if [ -z "$fixture" ]; then
+            exit 0
+          fi
+
+          title="test: add failing fixture for $NAME"
+          open=$(gh pr list --limit 100 --json headRefName,isCrossRepository --jq "$OPEN_PULL_REQUEST")
+          branch=${open:-fuzz/$NAME-$GITHUB_RUN_ID}
+
+          if [ -z "$open" ]; then
+            git push origin "$GITHUB_SHA:refs/heads/$branch"
+          fi
+
+          gh api --silent --method PUT "repos/$GITHUB_REPOSITORY/contents/$fixture" \
+            -f branch="$branch" -f message="$title" -f content="$(base64 -w0 "$fixture")"
+
+          if [ -n "$open" ]; then
+            gh pr comment "$branch" --body-file report.md
+          else
+            gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title "$title" --body-file report.md
+          fi
