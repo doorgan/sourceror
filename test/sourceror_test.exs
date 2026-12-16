@@ -452,6 +452,18 @@ defmodule SourcerorTest do
       assert Sourceror.to_string(quoted) =~ ~r/^foo = .+\n# comment$/
     end
 
+    test "converts charlists with non-ASCII characters to sigils" do
+      for {source, expected} <- [
+            {"'é'", "~c'é'"},
+            {~S('é"\"\'\n'), ~S(~c'é"\"\'\n')},
+            {"'''\né\n'''", "~c'''\né\n'''"},
+            {"foo('é', 1)", "foo(~c'é', 1)"},
+            {"@'é'", "@~c'é'"}
+          ] do
+        assert source |> Sourceror.parse_string!() |> Sourceror.to_string() == expected
+      end
+    end
+
     test "indents code" do
       source = ~S"""
       def foo do

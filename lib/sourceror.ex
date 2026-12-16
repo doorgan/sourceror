@@ -375,7 +375,25 @@ defmodule Sourceror do
       |> Keyword.merge(comments: comments, escape: false)
       |> Keyword.put_new_lazy(:locals_without_parens, &locals_without_parens/0)
 
-    quoted_to_algebra(quoted, to_algebra_opts)
+    quoted
+    |> charlist_literal_fix()
+    |> quoted_to_algebra(to_algebra_opts)
+  end
+
+  # Code.quoted_to_algebra/2 converts printable ASCII charlists to the ~c sigil,
+  # but raises on the rest of single-quoted charlists.
+  defp charlist_literal_fix(quoted) do
+    Macro.prewalk(quoted, fn
+      {:__block__, meta, [[_ | _] = charlist]} = quoted ->
+        if meta[:delimiter] in ["'", "'''"] and not List.ascii_printable?(charlist) do
+          {:sigil_c, meta, [{:<<>>, [], [List.to_string(charlist)]}, []]}
+        else
+          quoted
+        end
+
+      quoted ->
+        quoted
+    end)
   end
 
   @doc """
