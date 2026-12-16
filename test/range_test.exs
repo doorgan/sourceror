@@ -1157,6 +1157,26 @@ defmodule SourcerorTest.RangeTest do
                """»
                '''
                |> String.trim_trailing()
+
+      code = ~S/~SIGIL[foo bar]/
+
+      assert decorate(code, to_range(code)) == "«~SIGIL[foo bar]»"
+
+      code = ~S'''
+      ~SIGIL"""
+      foo
+      bar
+      """
+      '''
+
+      assert decorate(code, to_range(code)) ==
+               ~S'''
+               «~SIGIL"""
+               foo
+               bar
+               """»
+               '''
+               |> String.trim_trailing()
     end
 
     test "heredoc sigils use closing indentation and include modifiers" do

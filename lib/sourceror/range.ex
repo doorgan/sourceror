@@ -412,7 +412,7 @@ defmodule Sourceror.Range do
   defp do_get_range({sigil, meta, [{:<<>>, bitstring_meta, segments}, modifiers]} = quoted)
        when is_list(modifiers) do
     case Atom.to_string(sigil) do
-      <<"sigil_", _name>> ->
+      "sigil_" <> name ->
         # Congratulations, it's a sigil!
         start_pos = Keyword.take(meta, [:line, :column])
 
@@ -433,8 +433,8 @@ defmodule Sourceror.Range do
               end_pos
 
             true ->
-              # If it's a single line sigil, add the offset for the ~x
-              Keyword.update!(end_pos, :column, &(&1 + 2))
+              # If it's a single line sigil, add the offset for the ~ and its name
+              Keyword.update!(end_pos, :column, &(&1 + String.length(name) + 1))
           end
 
         end_pos = Keyword.update!(end_pos, :column, &(&1 + length(modifiers)))
