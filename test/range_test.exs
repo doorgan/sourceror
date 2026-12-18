@@ -1157,26 +1157,30 @@ defmodule SourcerorTest.RangeTest do
                """»
                '''
                |> String.trim_trailing()
+    end
 
-      code = ~S/~SIGIL[foo bar]/
+    if Version.match?(System.version(), ">= 1.15.0") do
+      test "multi-letter sigils" do
+        code = ~S/~SIGIL[foo bar]/
 
-      assert decorate(code, to_range(code)) == "«~SIGIL[foo bar]»"
+        assert decorate(code, to_range(code)) == "«~SIGIL[foo bar]»"
 
-      code = ~S'''
-      ~SIGIL"""
-      foo
-      bar
-      """
-      '''
+        code = ~S'''
+        ~SIGIL"""
+        foo
+        bar
+        """
+        '''
 
-      assert decorate(code, to_range(code)) ==
-               ~S'''
-               «~SIGIL"""
-               foo
-               bar
-               """»
-               '''
-               |> String.trim_trailing()
+        assert decorate(code, to_range(code)) ==
+                 ~S'''
+                 «~SIGIL"""
+                 foo
+                 bar
+                 """»
+                 '''
+                 |> String.trim_trailing()
+      end
     end
 
     test "heredoc sigils use closing indentation and include modifiers" do
