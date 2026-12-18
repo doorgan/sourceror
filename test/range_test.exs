@@ -1159,6 +1159,30 @@ defmodule SourcerorTest.RangeTest do
                |> String.trim_trailing()
     end
 
+    if Version.match?(System.version(), ">= 1.15.0") do
+      test "multi-letter sigils" do
+        code = ~S/~SIGIL[foo bar]/
+
+        assert decorate(code, to_range(code)) == "«~SIGIL[foo bar]»"
+
+        code = ~S'''
+        ~SIGIL"""
+        foo
+        bar
+        """
+        '''
+
+        assert decorate(code, to_range(code)) ==
+                 ~S'''
+                 «~SIGIL"""
+                 foo
+                 bar
+                 """»
+                 '''
+                 |> String.trim_trailing()
+      end
+    end
+
     test "heredoc sigils use closing indentation and include modifiers" do
       for delimiter <- [~S("""), "'''"],
           {sigil, content} <- [{"S", "This is a doc"}, {"s", ~S(This is #{a} doc)}],
