@@ -1358,6 +1358,15 @@ defmodule SourcerorTest.RangeTest do
       end
     end
 
+    # Empty parentheses have no position in earlier versions
+    if Version.match?(System.version(), ">= 1.18.0") do
+      test "empty parentheses" do
+        for code <- ["()", "(())", "(\n)", "a / ()", "foo = ()", "-()", "foo ()", "a.b()(())"] do
+          assert decorate(code, to_range(code)) == "«#{code}»"
+        end
+      end
+    end
+
     # Previous to the introduction of `:parens` metadat in 1.18 it was
     # impossible to accurately get this case due to missing metadata
     if Version.match?(System.version(), ">= 1.18.0") do

@@ -452,6 +452,18 @@ defmodule SourcerorTest do
       assert Sourceror.to_string(quoted) =~ ~r/^foo = .+\n# comment$/
     end
 
+    test "keeps trailing comments after empty parentheses" do
+      for {source, expected} <- [
+            {"a / ()\n# comment", "a / nil\n# comment"},
+            {"a / (\n# comment\n)", "a / nil\n# comment"},
+            {"foo = ()\n# comment", "foo = nil\n# comment"},
+            {"foo\na / ()\n# comment", "foo\na / nil\n# comment"},
+            {"a.b()(())\n# comment", "a.b()(nil)\n# comment"}
+          ] do
+        assert source |> Sourceror.parse_string!() |> Sourceror.to_string() == expected
+      end
+    end
+
     test "converts charlists with non-ASCII characters to sigils" do
       for {source, expected} <- [
             {"'é'", "~c'é'"},
