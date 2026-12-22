@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.2](https://github.com/doorgan/sourceror/compare/v1.13.1...v1.13.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* convert charlists with non-ASCII characters to sigils ([#229](https://github.com/doorgan/sourceror/issues/229)) ([416ed0a](https://github.com/doorgan/sourceror/commit/416ed0a43b912987b4c4785db080d328c6cdc36f))
+* keep escaped double quotes in charlists ([#230](https://github.com/doorgan/sourceror/issues/230)) ([5b4afd2](https://github.com/doorgan/sourceror/commit/5b4afd26f58f15614f1d1def306df71329019ecb))
+* keep trailing comments after empty parentheses ([#234](https://github.com/doorgan/sourceror/issues/234)) ([88f972c](https://github.com/doorgan/sourceror/commit/88f972ce6cda51c3b943d1b624e08222da9e185f))
+* range calculation for multi-letter sigils ([#233](https://github.com/doorgan/sourceror/issues/233)) ([04b2170](https://github.com/doorgan/sourceror/commit/04b2170fb7a17be786e35e4c8455f592e88926bf))
+
 ## [1.13.1](https://github.com/doorgan/sourceror/compare/v1.13.0...v1.13.1) (2026-12-16)
 
 
