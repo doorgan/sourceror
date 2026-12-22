@@ -200,7 +200,7 @@ defmodule Sourceror.Range do
           get_range_for_charlist_block(charlist, meta)
 
         [] ->
-          nil
+          get_range_for_empty_parens(meta[:parens])
       end
     end
   end
@@ -469,6 +469,16 @@ defmodule Sourceror.Range do
   # Catch-all
   defp do_get_range(_), do: nil
 
+  # The position of empty parentheses is only available since Elixir 1.18
+  defp get_range_for_empty_parens(nil), do: nil
+
+  defp get_range_for_empty_parens(parens) do
+    start_pos = Keyword.take(parens, [:line, :column])
+    end_pos = Keyword.update!(parens[:closing], :column, &(&1 + 1))
+
+    new(start_pos, end_pos)
+  end
+
   defp get_range_for_charlist_block(charlist, meta) do
     # The closing brackets of [] are in its metadata, so an empty list with a delimiter is ''
     if (charlist != [] or meta[:delimiter] != nil) and Enum.all?(charlist, &is_integer/1) do
@@ -554,12 +564,10 @@ defmodule Sourceror.Range do
   end
 
   defp get_range_for_node_with_closing_line({{{:., _, [left | _]}, _, _}, _, args}) do
-    start_position = get_range(left).start
-    end_position = get_range(List.last(args) || left).end
-
-    end_position = Keyword.update!(end_position, :column, &(&1 + 1))
-
-    new(start_position, end_position)
+    with %{start: start_position, end: end_position} <-
+           get_range_for_pair(left, List.last(args) || left) do
+      new(start_position, Keyword.update!(end_position, :column, &(&1 + 1)))
+    end
   end
 
   defp get_range_for_node_with_closing_line({_, meta, _} = quoted) do

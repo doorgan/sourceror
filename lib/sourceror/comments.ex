@@ -224,8 +224,15 @@ defmodule Sourceror.Comments do
   defp span({:__block__, meta, []}), do: {meta[:line], 0}
 
   defp span(quoted) do
-    %{start: range_start, end: range_end} = Sourceror.get_range(quoted, include_comments: true)
-    {range_start[:line], range_end[:line] - range_start[:line] + 1}
+    case Sourceror.get_range(quoted, include_comments: true) do
+      %{start: range_start, end: range_end} ->
+        {range_start[:line], range_end[:line] - range_start[:line] + 1}
+
+      # Empty parentheses have no position before Elixir 1.18
+      nil ->
+        start_line = Sourceror.get_line(quoted)
+        {start_line, Sourceror.get_end_line(quoted, start_line) - start_line + 1}
+    end
   end
 
   defp update_empty_quoted({:__block__, meta, []}) do
