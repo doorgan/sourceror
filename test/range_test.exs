@@ -1341,6 +1341,25 @@ defmodule SourcerorTest.RangeTest do
                |> String.trim_trailing()
     end
 
+    test "block that starts with an unwrapped keyword list" do
+      code = ~S"""
+      foo do: a
+      b
+      """
+
+      {:__block__, _, [{:foo, _, [keywords]}, b]} = Sourceror.parse_string!(code)
+
+      assert %Sourceror.Range{} =
+               range = Sourceror.Range.get_range({:__block__, [], [keywords, b]})
+
+      assert decorate(code, range) ==
+               ~S"""
+               foo «do: a
+               b»
+               """
+               |> String.trim_trailing()
+    end
+
     if Version.match?(System.version(), ">= 1.14.0") do
       test "range operator without operands" do
         for code <- ["..", "foo = .."] do

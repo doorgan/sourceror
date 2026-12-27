@@ -191,13 +191,11 @@ defmodule Sourceror.Range do
       get_range_for_node_with_closing_line(quoted)
     else
       case args do
-        [{_, _, _} | _] ->
-          {first, rest} = List.pop_at(args, 0)
-          {last, _} = List.pop_at(rest, -1, first)
-          get_range_for_pair(first, last)
-
         [charlist] when is_list(charlist) ->
           get_range_for_charlist_block(charlist, meta)
+
+        [first | rest] ->
+          get_range_for_pair(first, List.last(rest, first))
 
         [] ->
           get_range_for_empty_parens(meta[:parens])
