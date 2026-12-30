@@ -486,6 +486,18 @@ defmodule SourcerorTest do
       end
     end
 
+    test "keeps interpolated charlists after the @ operator" do
+      for source <- [
+            ~S[@'a#{1}b'],
+            ~s(@'''\na\#{1}b\n''')
+          ] do
+        expected = Code.format_string!(source) |> IO.iodata_to_binary()
+        actual = Sourceror.parse_string!(source) |> Sourceror.to_string()
+
+        assert expected == actual
+      end
+    end
+
     test "indents code" do
       source = ~S"""
       def foo do

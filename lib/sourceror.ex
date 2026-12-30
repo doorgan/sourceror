@@ -382,9 +382,13 @@ defmodule Sourceror do
 
   # Code.quoted_to_algebra/2 converts printable ASCII charlists to the ~c"" sigil,
   # but escapes double quotes twice and raises on the rest of single-quoted
-  # charlists.
+  # charlists. It also takes an interpolated charlist under @ for a module
+  # attribute with a value, so we wrap that charlist in a block.
   defp charlist_literal_fix(quoted) do
     Macro.prewalk(quoted, fn
+      {:@, meta, [{{:., _, [List, :to_charlist]}, _, [_]} = charlist]} ->
+        {:@, meta, [{:__block__, [], [charlist]}]}
+
       {:__block__, meta, [[_ | _] = charlist]} = quoted ->
         if meta[:delimiter] in ["'", "'''"] and
              (?" in charlist or not List.ascii_printable?(charlist)) do
