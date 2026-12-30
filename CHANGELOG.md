@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.4](https://github.com/doorgan/sourceror/compare/v1.13.3...v1.13.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep interpolated charlists after the @ operator ([#237](https://github.com/doorgan/sourceror/issues/237)) ([f501f33](https://github.com/doorgan/sourceror/commit/f501f33eed35039e4d32c5b3175dd5adc0b8c01b))
+
 ## [1.13.3](https://github.com/doorgan/sourceror/compare/v1.13.2...v1.13.3) (2026-12-27)
 
 
